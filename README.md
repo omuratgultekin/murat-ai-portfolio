@@ -8,6 +8,8 @@ I'm Özgür Murat Gültekin, a London-based AI and cloud solutions architect. My
 | --- | --- |
 | [AKI-RAG](projects/aki-rag-rfp/README.md) | Question answering over RFP documents. A Stanford XCS224U project using Chroma, ColBERTv2 and DSPy. |
 | [HardRAG API](https://github.com/omuratgultekin/hardrag-api) | A FastAPI prototype for applying validation checks to RAG outputs. |
+| [CNN Transfer Learning](projects/cnn-transfer-learning/README.md) | A controlled experiment comparing training from scratch with transfer learning at three label budgets. Includes an executed notebook. |
+| [AI Governance Case Study](projects/ai-governance-case-study/README.md) | An academic case study with a risk register and release criteria for an internal hospital policy assistant. |
 
 ## Education
 
@@ -15,6 +17,4 @@ I'm Özgür Murat Gültekin, a London-based AI and cloud solutions architect. My
 
 ## Work in progress
 
-- Compare a CNN trained from scratch with a transfer learning model on the same test split.
-- Develop an academic case study on enterprise AI risk and governance.
 - Document research questions about source evidence, answer validation and auditable memory for enterprise RAG.
