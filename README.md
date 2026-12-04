@@ -11,10 +11,15 @@ I'm Özgür Murat Gültekin, a London-based AI and cloud solutions architect. My
 | [CNN Transfer Learning](projects/cnn-transfer-learning/README.md) | A controlled experiment comparing training from scratch with transfer learning at three label budgets. Includes an executed notebook. |
 | [AI Governance Case Study](projects/ai-governance-case-study/README.md) | An academic case study with a risk register and release criteria for an internal hospital policy assistant. |
 
+## Research and enterprise architecture
+
+- [HardRAG Evidence Checks](projects/hardrag-research/README.md) — A reproducible comparison of citation presence and structured evidence checks on synthetic cases.
+- [Kubeflow, MLflow and KServe](enterprise-case-studies/kubeflow-mlflow-kserve.md) — An anonymized MLOps design for model lineage, promotion and rollback on Kubernetes.
+
 ## Education
 
 [AI learning roadmap](education/learning-roadmap.md) connects my Oxford, Stanford, UT Austin and Walsh College studies to projects and research.
 
 ## Work in progress
 
-- Document research questions about source evidence, answer validation and auditable memory for enterprise RAG.
+- Explore evidence coverage for individual claims in RAG answers and how to replay audit decisions from stored source snapshots.
