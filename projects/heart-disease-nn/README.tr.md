@@ -102,7 +102,7 @@ $$
 
 Sıfırdan yazılan modelin matematiksel doğruluğunu optimizasyon rastlantısallığından bağımsız kanıtlamak için `NeuralNetworkScratch` (`[13, 16, 1]`) ağırlıkları ve bias değerleri birebir aynı mimarideki `tf.keras.Sequential` katmanlarına (`set_weights`) kopyalandı. Aynı eğitim verisi üzerinde:
 
-- **Maksimum mutlak olasılık farkı:** `1.27e-07`
+- **Maksimum mutlak olasılık farkı:** `8.93e-08`
 - **Mutlak BCE kayıp farkı:** `2.15e-08`
 - **Denklik doğrulaması:** `atol < 1e-6` sınırında başarılı
 
@@ -114,30 +114,29 @@ Sıfırdan yazılan modelin matematiksel doğruluğunu optimizasyon rastlantısa
 - **SGD vs. Adam:** SGD sabit öğrenme oranı $\alpha$ ile ilerlediği için dar kayıp vadilerinde yavaş kalır. Adam, gradyanların birinci momentini (momentum) ve ikinci momentini (parametre bazlı uyarlanabilir adım ölçeği) takip ederek düz bölgelerde hızlanır, dik eğimlerde adımı küçültür.
 
 > [!NOTE]
-> **Teori vs. Küçük Veri Gerçeği:** ReLU + Adam derin ağlarda gradyan sönümlemesini çözüp çok hızlı yakınsasa da, 303 satırlık bu küçük klinik veri setinde (`%70` eğitim bölümü, 300 epoch) `Sigmoid + Adam` (`ROC AUC 0.9314`, `F1 0.8333`), `ReLU + Adam`'dan (`ROC AUC 0.8629`, `F1 0.7826`) daha yüksek test genellemesi göstermiştir. Küçük örneklemlerde ReLU + Adam erken epoch'larda aşırı öğrenmeye (overfitting) daha yatkınken, sınırlı çıkış aralığına sahip Sigmoid birimleri doğal bir düzenlileştirme (regularization) etkisi sağlamıştır.
+> **Teori vs. Küçük Veri Gerçeği:** ReLU + Adam derin ağlarda gradyan sönümlemesini çözüp çok hızlı yakınsasa da, 303 satırlık bu küçük klinik veri setinde (`%70` eğitim bölümü, 300 epoch) `Sigmoid + Adam` (`ROC AUC 0.9067`, `F1 0.8333`), `ReLU + Adam`'dan (`ROC AUC 0.5981`, `F1 0.3077`) belirgin biçimde daha iyi genelleme göstermiştir. Küçük örneklemlerde düzenlileştirilmemiş ReLU + Adam kurulumları erken epoch'larda aşırı öğrenmeye veya nöron sönmesine gidebilirken, sınırlı çıkış aralığına sahip Sigmoid birimleri doğal bir düzenlileştirme (regularization) etkisi sağlamıştır.
 
 ---
 
 ## 4. Ölçülen Deney Sonuçları
 
-### Temel NumPy Scratch MLP (`[13, 16, 1]`, Sigmoid, LR `0.1`, 600 epoch)
+### Scratch MLP vs. Klasik Doğrusal Baseline (Test Seti)
 
-| Metrik | Test seti skoru |
-| --- | --- |
-| Accuracy | 0.8696 |
-| Precision | 0.8261 |
-| Recall | 0.9048 |
-| F1-Score | 0.8636 |
-| ROC AUC | 0.9333 |
+| Model | Accuracy | Precision | Recall | F1-Score | ROC AUC |
+| --- | --- | --- | --- | --- | --- |
+| NumPy Scratch MLP (`[13, 16, 1]`, Sigmoid, LR `0.1`, 600 epoch) | 0.8696 | 0.8261 | 0.9048 | 0.8636 | 0.9333 |
+| Logistic Regression (L2) | 0.8478 | 0.7917 | 0.9048 | 0.8444 | 0.9390 |
+
+303 satırlık tabular veride düzenli doğrusal `LogisticRegression` aynı duyarlılığı (`Recall 0.9048`) yakalayıp sıralama ayrımında (`ROC AUC 0.9390` vs `0.9333`) öne geçmektedir; bu sonuç, küçük tablolu veride ham doğruluk için derin mimarinin zorunlu olmadığını, bu çalışmadaki MLP'nin asıl değerinin derin öğrenme mekaniklerini ilk ilkelerden doğrulamak olduğunu gösterir.
 
 ### Aktivasyon ve Optimizasyon Karşılaştırması (Keras, 300 epoch)
 
 | Konfigürasyon | Test Accuracy | Test F1-Score | Test ROC AUC |
 | --- | --- | --- | --- |
-| Sigmoid + SGD (`lr=0.1`) | 0.8261 | 0.8261 | 0.9295 |
-| Sigmoid + Adam (`lr=0.005`) | 0.8261 | 0.8333 | 0.9314 |
-| ReLU + SGD (`lr=0.1`) | 0.7826 | 0.7826 | 0.8762 |
-| ReLU + Adam (`lr=0.005`) | 0.7826 | 0.7826 | 0.8629 |
+| Sigmoid + SGD (`lr=0.1`) | 0.8261 | 0.8261 | 0.9219 |
+| Sigmoid + Adam (`lr=0.005`) | 0.8261 | 0.8333 | 0.9067 |
+| ReLU + SGD (`lr=0.1`) | 0.8043 | 0.8000 | 0.8705 |
+| ReLU + Adam (`lr=0.005`) | 0.6087 | 0.3077 | 0.5981 |
 
 ### Öğrenme Oranı Taraması (NumPy `[13, 16, 1]`, 500 epoch)
 
@@ -160,13 +159,17 @@ Sıfırdan yazılan modelin matematiksel doğruluğunu optimizasyon rastlantısa
 | `[16, 8]` | 0.8696 | 0.8636 | 0.9257 |
 | `[32, 16]` | 0.8478 | 0.8444 | 0.9295 |
 
+### Sınırlar (Limitations)
+
+303 kayıttan ayrılan %15'lik test kümesi yalnızca **46 hastadan** oluşmaktadır; tek bir hastanın tahmininin değişmesi test doğruluğunu $\pm 2.17$ puan oynatır. Klinik düzeyde güvenilir karşılaştırma için tek bir sabit bölme yerine 5 katlı tabakalı çapraz doğrulama (5-fold stratified CV) gerekir.
+
 ---
 
 ## 5. Karşılaşılan Hatalardan Çıkarılan Mühendislik Dersleri
 
 ### A. Sayısal Hassasiyet Farkı (`float64` vs. `float32`)
 
-NumPy hesaplamaları varsayılan olarak 64-bit (`float64`) hassasiyette yaparken, TensorFlow/Keras bellek verimliliği ve GPU hızlandırması için 32-bit (`float32`) kullanır. Ağırlıklar birebir kopyalandığında oluşan `1.27e-07` farkı matematiksel bir bug değil, donanımsal bit hassasiyeti farkıdır; bu nedenle çerçeveler arası doğrulama toleransı `1e-7` yerine `1e-6` olmalıdır.
+NumPy hesaplamaları varsayılan olarak 64-bit (`float64`) hassasiyette yaparken, TensorFlow/Keras bellek verimliliği ve GPU hızlandırması için 32-bit (`float32`) kullanır. Ağırlıklar birebir kopyalandığında oluşan `8.93e-08` (TF 2.20'de `1.27e-07`) farkı matematiksel bir bug değil, donanımsal bit hassasiyeti farkıdır; bu nedenle çerçeveler arası doğrulama toleransı `1e-7` yerine `1e-6` olmalıdır.
 
 ### B. Notebook Mühendisliği ve Hücre Bağımsızlığı (Colab-Proof Tasarım)
 
@@ -177,7 +180,18 @@ NumPy hesaplamaları varsayılan olarak 64-bit (`float64`) hassasiyette yaparken
 
 ## 6. Adalet (Fairness) ve Klinik Risk
 
-Cleveland veri setinde belirgin bir cinsiyet dengesizliği vardır: **206 erkek (%68)** ve **97 kadın (%32)**. Erkek ağırlıklı bir örneklem üzerinden hesaplanan genel mod ataması ve küresel ölçeklendirme, kadın hastalara özgü fizyolojik referansları ve semptom örüntülerini maskeleyebilir. Klinik taramada yanlış negatifleri (gözden kaçan vakaları) azaltmak için duyarlılığın (recall) cinsiyet alt gruplarına göre ayrı raporlanması ve alt gruba özel karar eşiği (threshold tuning) uygulanması önerilir.
+Cleveland veri setinde belirgin bir cinsiyet dengesizliği vardır: **206 erkek (%68)** ve **97 kadın (%32)**. Erkek ağırlıklı bir örneklem üzerinden hesaplanan genel mod ataması ve küresel ölçeklendirme, kadın hastalara özgü fizyolojik referansları ve semptom örüntülerini maskeleyebilir.
+
+### Ampirik Cinsiyet Alt Grubu Denetimi (`NeuralNetworkScratch`, Test Seti)
+
+| Alt Grup | Eşik (Threshold) | N | Pozitif | Accuracy | Precision | Recall | F1-Score | False Negatives |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Erkek (`sex=1`) | 0.50 | 34 | 17 | 0.8529 | 0.8000 | 0.9412 | 0.8649 | 1 |
+| Kadın (`sex=0`) | 0.50 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+| Kadın (`sex=0`) | 0.40 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+| Kadın (`sex=0`) | 0.35 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+
+Kadın alt grubunda toplam doğruluk (`0.9167`) erkek grubundan (`0.8529`) yüksek görünse de kadın duyarlılığı daha düşüktür (`Recall 0.7500` vs `0.9412`) ve kadın karar eşiğini `0.35` seviyesine çekmek kaçırılan vakayı geri kazanmamıştır. Bu bulgu, erkek ağırlıklı özellik temsilinden doğan düşük olasılıklı yanlış negatiflerin tek başına sonradan eşik ayarlamasıyla çözülemeyeceğini ve 12 kadın test hastası (yalnızca 4 pozitif) üzerinde güvenilir eşik kalibrasyonu için dengeli veri veya çapraz doğrulama gerektiğini göstermektedir.
 
 ---
 

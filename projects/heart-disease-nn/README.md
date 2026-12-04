@@ -102,7 +102,7 @@ $$
 
 To verify mathematical correctness independently of optimizer randomness, trained weights and biases from `NeuralNetworkScratch` (`[13, 16, 1]`) were injected directly into an equivalent `tf.keras.Sequential` model (`set_weights`). Evaluated on the same training split:
 
-- **Max absolute probability difference:** `1.27e-07`
+- **Max absolute probability difference:** `8.93e-08`
 - **Absolute BCE loss difference:** `2.15e-08`
 - **Parity check:** Passed within `atol < 1e-6`
 
@@ -114,30 +114,29 @@ To verify mathematical correctness independently of optimizer randomness, traine
 - **SGD vs. Adam:** Standard SGD moves at a fixed step size $\alpha$ and converges slowly along narrow ravines. Adam tracks exponentially decaying first moments (momentum) and second moments (adaptive per-parameter scaling), accelerating convergence across flat plateaus.
 
 > [!NOTE]
-> **Theory vs. Small-Data Reality:** Although ReLU + Adam resolves vanishing gradients in deep networks and converges rapidly, on this small 303-sample tabular cohort (`70%` training split) `Sigmoid + Adam` (`ROC AUC 0.9314`, `F1 0.8333`) outperformed `ReLU + Adam` (`ROC AUC 0.8629`, `F1 0.7826`) over 300 epochs. With limited samples, higher-capacity ReLU + Adam configurations can overfit early training epochs unless regularized, whereas bounded sigmoid units act as a mild implicit regularizer.
+> **Theory vs. Small-Data Reality:** Although ReLU + Adam resolves vanishing gradients in deep networks and converges rapidly, on this small 303-sample tabular cohort (`70%` training split) `Sigmoid + Adam` (`ROC AUC 0.9067`, `F1 0.8333`) strongly outperformed `ReLU + Adam` (`ROC AUC 0.5981`, `F1 0.3077`) over 300 epochs. With limited samples, unregularized ReLU + Adam configurations can collapse or overfit early training epochs, whereas bounded sigmoid units act as a mild implicit regularizer.
 
 ---
 
 ## 4. Measured Results
 
-### Baseline NumPy Scratch MLP (`[13, 16, 1]`, Sigmoid, LR `0.1`, 600 epochs)
+### Scratch MLP vs. Classical Linear Baseline (Test Set)
 
-| Metric | Test set score |
-| --- | --- |
-| Accuracy | 0.8696 |
-| Precision | 0.8261 |
-| Recall | 0.9048 |
-| F1-Score | 0.8636 |
-| ROC AUC | 0.9333 |
+| Model | Accuracy | Precision | Recall | F1-Score | ROC AUC |
+| --- | --- | --- | --- | --- | --- |
+| NumPy Scratch MLP (`[13, 16, 1]`, Sigmoid, LR `0.1`, 600 epochs) | 0.8696 | 0.8261 | 0.9048 | 0.8636 | 0.9333 |
+| Logistic Regression (L2) | 0.8478 | 0.7917 | 0.9048 | 0.8444 | 0.9390 |
+
+On 303 tabular samples, regularized linear `LogisticRegression` matches the MLP's recall (`0.9048`) and edges ahead on ranking discrimination (`ROC AUC 0.9390` vs. `0.9333`), showing that non-linear depth is not required for raw accuracy here—the value of the MLP in this study is verifying deep learning mechanics from first principles.
 
 ### Activation and Optimizer Comparison (Keras, 300 epochs)
 
 | Configuration | Test Accuracy | Test F1-Score | Test ROC AUC |
 | --- | --- | --- | --- |
-| Sigmoid + SGD (`lr=0.1`) | 0.8261 | 0.8261 | 0.9295 |
-| Sigmoid + Adam (`lr=0.005`) | 0.8261 | 0.8333 | 0.9314 |
-| ReLU + SGD (`lr=0.1`) | 0.7826 | 0.7826 | 0.8762 |
-| ReLU + Adam (`lr=0.005`) | 0.7826 | 0.7826 | 0.8629 |
+| Sigmoid + SGD (`lr=0.1`) | 0.8261 | 0.8261 | 0.9219 |
+| Sigmoid + Adam (`lr=0.005`) | 0.8261 | 0.8333 | 0.9067 |
+| ReLU + SGD (`lr=0.1`) | 0.8043 | 0.8000 | 0.8705 |
+| ReLU + Adam (`lr=0.005`) | 0.6087 | 0.3077 | 0.5981 |
 
 ### Learning Rate Sweep (NumPy `[13, 16, 1]`, 500 epochs)
 
@@ -160,13 +159,17 @@ To verify mathematical correctness independently of optimizer randomness, traine
 | `[16, 8]` | 0.8696 | 0.8636 | 0.9257 |
 | `[32, 16]` | 0.8478 | 0.8444 | 0.9295 |
 
+### Limitations
+
+With 303 total records, the 15% held-out test split contains only **46 patients**, meaning a single patient prediction shifts test accuracy by $\pm 2.17$ percentage points. Reliable clinical comparison across configurations would require 5-fold stratified cross-validation rather than a single fixed split.
+
 ---
 
 ## 5. Engineering Lessons Learned
 
 ### A. Floating-Point Precision Parity (`float64` vs. `float32`)
 
-NumPy defaults to 64-bit double precision (`float64`), whereas TensorFlow/Keras defaults to 32-bit single precision (`float32`) for GPU/accelerator throughput. When identical weights and inputs were evaluated in both engines, the maximum probability discrepancy was `1.27e-07`—failing an overly strict `< 1e-7` assertion despite zero mathematical error. Relaxing the cross-framework assertion to `< 1e-6` properly captures hardware precision boundaries.
+NumPy defaults to 64-bit double precision (`float64`), whereas TensorFlow/Keras defaults to 32-bit single precision (`float32`) for GPU/accelerator throughput. When identical weights and inputs were evaluated in both engines, the maximum probability discrepancy was `8.93e-08` (`1.27e-07` across TF 2.20)—failing an overly strict `< 1e-7` assertion despite zero mathematical error. Relaxing the cross-framework assertion to `< 1e-6` properly captures hardware precision boundaries.
 
 ### B. Notebook Engineering & Self-Contained Execution (Colab-Proof Design)
 
@@ -177,7 +180,18 @@ NumPy defaults to 64-bit double precision (`float64`), whereas TensorFlow/Keras 
 
 ## 6. Fairness and Clinical Risk
 
-The Cleveland dataset has a pronounced sex imbalance: **206 male records (68%)** vs. **97 female records (32%)**. Global mode imputation and population-level scaling computed across a male-skewed cohort can shift feature baselines and mask female-specific cardiovascular presentations. Evaluating recall separately by sex subgroup and applying subgroup-specific decision threshold tuning is recommended to reduce false negatives in clinical screening.
+The Cleveland dataset has a pronounced sex imbalance: **206 male records (68%)** vs. **97 female records (32%)**. Global mode imputation and population-level scaling computed across a male-skewed cohort can shift feature baselines and mask female-specific cardiovascular presentations.
+
+### Empirical Sex-Subgroup Audit (`NeuralNetworkScratch`, Test Set)
+
+| Subgroup | Threshold | N | Positives | Accuracy | Precision | Recall | F1-Score | False Negatives |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Male (`sex=1`) | 0.50 | 34 | 17 | 0.8529 | 0.8000 | 0.9412 | 0.8649 | 1 |
+| Female (`sex=0`) | 0.50 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+| Female (`sex=0`) | 0.40 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+| Female (`sex=0`) | 0.35 | 12 | 4 | 0.9167 | 1.0000 | 0.7500 | 0.8571 | 1 |
+
+Although headline female accuracy (`0.9167`) appears higher than male accuracy (`0.8529`), female recall is lower (`0.7500` vs. `0.9412`), and lowering the female decision threshold down to `0.35` did not recover the missed positive case. This illustrates both that post-hoc threshold tuning cannot fix low-confidence predictions caused by male-skewed feature representations, and that a 12-patient female test subgroup (only 4 positives) is too small to calibrate thresholds reliably without balanced data or cross-validation.
 
 ---
 
