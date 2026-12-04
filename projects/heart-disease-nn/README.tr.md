@@ -85,7 +85,7 @@ $$
 Yani çıktı katmanındaki hata sinyali doğrudan **"tahmin edilen olasılık − gerçek değer"** ($A^{[2]} - Y$) farkına indirgenir ve bu sinyal gizli katmana geri yayılır ($\odot$ eleman bazlı çarpımı gösterir):
 
 $$
-dW^{[2]} = \frac{1}{m} A^{[1]T} \cdot dZ^{[2]}, \qquad db^{[2]} = \frac{1}{m} \sum_{i=1}^{m} dZ^{[2](i)}
+dW^{[2]} = \frac{1}{m} A^{[1]T} \cdot dZ^{[2]}, \qquad db^{[2]} = \frac{1}{m} \sum_{i=1}^{m} dZ^{[2]}_{i}
 $$
 
 $$
@@ -93,7 +93,7 @@ dZ^{[1]} = \left(dZ^{[2]} \cdot W^{[2]T}\right) \odot A^{[1]} \odot \left(1 - A^
 $$
 
 $$
-dW^{[1]} = \frac{1}{m} X^T \cdot dZ^{[1]}, \qquad db^{[1]} = \frac{1}{m} \sum_{i=1}^{m} dZ^{[1](i)}
+dW^{[1]} = \frac{1}{m} X^T \cdot dZ^{[1]}, \qquad db^{[1]} = \frac{1}{m} \sum_{i=1}^{m} dZ^{[1]}_{i}
 $$
 
 ---
