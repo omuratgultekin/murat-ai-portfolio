@@ -10,11 +10,13 @@ I'm Özgür Murat Gültekin, a London-based AI and cloud solutions architect. My
 | [HardRAG API](https://github.com/omuratgultekin/hardrag-api) | A FastAPI prototype for applying validation checks to RAG outputs. |
 | [CNN Transfer Learning](projects/cnn-transfer-learning/README.md) | A controlled experiment comparing training from scratch with transfer learning at three label budgets. Includes an executed notebook. |
 | [AI Governance Case Study](projects/ai-governance-case-study/README.md) | An academic case study with a risk register and release criteria for an internal hospital policy assistant. |
+| [Minimal RAG](projects/minimal-rag/README.md) | A compact document QA prototype with GTE‑ModernColBERT‑v1 retrieval and FLAN‑T5 Base generation. |
 | [Local RAG on Apple Silicon](projects/local-llm-rag/README.md) | Ollama experiments on an M1 Max and a repeatable plan for comparing evidence use and latency. |
 
 ## Research and enterprise architecture
 
 - [HardRAG Evidence Checks](projects/hardrag-research/README.md) — A reproducible comparison of citation presence and structured evidence checks on synthetic cases.
+- [DSPy Prompt Optimization and Fine Tuning](research-notes/dspy-and-prompt-optimization.md) — A comparison plan for MIPROv2 and BootstrapFinetune on RFP answers.
 - [Kubeflow, MLflow and KServe](enterprise-case-studies/kubeflow-mlflow-kserve.md) — An anonymized MLOps design for model lineage, promotion and rollback on Kubernetes.
 - [GPU Sharing and Governance](enterprise-case-studies/gpu-sharing-and-governance.md) — GPU allocation on Kubernetes with namespace quotas, identity controls and pilot acceptance checks.
 
