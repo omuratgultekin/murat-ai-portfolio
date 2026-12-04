@@ -203,3 +203,12 @@ Open directly in [Google Colab](https://colab.research.google.com/github/omuratg
 pip install -r requirements.txt
 jupyter notebook heart_disease_analysis.ipynb
 ```
+
+---
+
+## 8. Dataset & Attribution
+
+- **Included file:** [heart.csv](heart.csv) (processed Cleveland subset: 303 rows, 14 columns) is included for offline reproducibility alongside the notebook's automatic fallback to the UCI Repository URL.
+- **Source:** [UCI Machine Learning Repository — Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease)
+- **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **Citation:** Jánosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). *Heart Disease* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X

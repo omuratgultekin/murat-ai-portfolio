@@ -203,3 +203,12 @@ Doğrudan [Google Colab](https://colab.research.google.com/github/omuratgultekin
 pip install -r requirements.txt
 jupyter notebook heart_disease_analysis.ipynb
 ```
+
+---
+
+## 8. Veri Seti ve Atıf
+
+- **Dahil edilen dosya:** Çevrimdışı tekrarlanabilirlik için işlenmiş Cleveland alt kümesi ([heart.csv](heart.csv) — 303 satır, 14 sütun) repoya dahil edilmiştir; dosya yoksa notebook resmi UCI bağlantısından otomatik indirir.
+- **Kaynak:** [UCI Machine Learning Repository — Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease)
+- **Lisans:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **Atıf:** Jánosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). *Heart Disease* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X
