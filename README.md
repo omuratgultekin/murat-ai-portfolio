@@ -14,6 +14,7 @@ This portfolio brings together academic projects, technical prototypes, research
 | [AI Governance Case Study](projects/ai-governance-case-study/README.md) | Risk register and release criteria for a hospital policy assistant. | Academic case study using a synthetic scenario |
 | [Minimal RAG](projects/minimal-rag/README.md) | Compact document-QA prototype with GTE-ModernColBERT-v1 retrieval and FLAN-T5 Base generation. | Technical prototype |
 | [Local RAG on Apple Silicon](projects/local-llm-rag/README.md) | Ollama experiments on an M1 Max, with a plan for comparing evidence use and latency. | Local model experiments |
+| [Heart Disease NN from Scratch](projects/heart-disease-nn/README.md) | NumPy neural network from scratch validated against TensorFlow/Keras on the UCI Cleveland dataset, with hyperparameter sweeps and fairness analysis. | Academic experiment; executed notebook included |
 
 ## Architecture and research
 
